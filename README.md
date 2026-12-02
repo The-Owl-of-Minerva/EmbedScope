@@ -1,8 +1,35 @@
 # EmbedScope
 
+![Version](https://img.shields.io/badge/version-1.1.0-187d87) ![Python](https://img.shields.io/badge/python-3.10–3.13-306998) ![License](https://img.shields.io/badge/license-MIT-187d87)
+
 **Interactive Representation Learning and Semantic Data Analysis Workbench**
 
 EmbedScope is a Python workbench for exploring the geometry of text representations, comparing dimensionality reduction methods, evaluating unsupervised clustering, and retrieving semantically related documents. Its goal is to make representation-learning experiments accessible, reproducible, and inspectable rather than treating a visually appealing two-dimensional projection as evidence of meaningful clusters.
+
+## What you can explore
+
+| Workspace | Purpose |
+|---|---|
+| **Overview** | Inspect actual corpus size, reference categories, document length distribution, and source text. |
+| **Embedding explorer** | Explore 2D/3D projections, color by cluster or reference label, inspect cluster sizes, descriptive keywords and a reference-by-cluster heatmap. |
+| **Semantic search** | Rank documents using exact cosine similarity on the fitted original representation. |
+| **Benchmark** | Compare representations and projection methods with grouped agreement charts and neighborhood preservation scores. |
+| **Data & exports** | Export assignments, coordinates, experiment metadata, cluster profiles and a standalone interactive HTML plot. |
+| **Method guide** | Review mathematical objectives, evaluation metrics, and limitations. |
+
+The browser interface is organized around a research workflow rather than a collection of isolated algorithms. A default offline experiment can be launched directly from the landing page. Optional methods appear when their dependencies are installed.
+
+```mermaid
+flowchart LR
+    A[Text corpus] --> B[TF-IDF or Transformer]
+    B --> C[2D or 3D projection]
+    B --> D[Clustering in original space]
+    C --> E[Clustering in projected space]
+    C --> F[Interactive geometry]
+    D --> G[Evaluation and profiles]
+    E --> G
+    B --> H[Cosine retrieval]
+```
 
 ## Research questions
 
@@ -21,7 +48,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The default dataset is generated from real Python standard-library docstrings and requires no external model or dataset download. Select a representation, projection and clustering method in the sidebar, then click **Run analysis**.
+The default dataset is generated from real Python standard-library docstrings and requires no external model or dataset download. Select a representation, projection and clustering method in the sidebar, then click **Run analysis** in the sidebar or **Run selected experiment** on the landing page. Open **Embedding explorer** for the resulting plot and metrics. The **Benchmark** tab can run independently of the main experiment.
 
 For the full feature set, install the optional Transformer and UMAP dependencies:
 
@@ -41,8 +68,20 @@ The Transformer uses a pretrained `sentence-transformers/all-MiniLM-L6-v2` model
 | Clustering | K-Means, Gaussian mixture model, DBSCAN |
 | Retrieval | Exact cosine similarity on original representations |
 | Evaluation | ARI, NMI, cosine silhouette, noise fraction, projection trustworthiness |
-| Interface | Streamlit and Plotly, document inspection and CSV exports |
+| Interface | Streamlit and Plotly, corpus analytics, cluster profiles, comparison charts, method guide |
+| Exports | Analysis CSV, benchmark CSV, cluster profiles CSV, experiment JSON, standalone interactive HTML |
 | Reproducibility | Seeded experiments, benchmark CSV and metadata JSON, unit tests, CI configuration |
+
+### Suggested first experiment
+
+1. Select Python documentation, TF-IDF, SVD, two dimensions, K-Means and five clusters.
+2. Run the experiment and compare cluster colors with reference-category colors.
+3. Inspect the cluster profiles and reference-by-cluster heatmap.
+4. Switch clustering space to projected coordinates and run again.
+5. In Benchmark, compare SVD, PCA and t-SNE on the same corpus and seed. Use ARI/NMI to compare partitions and trustworthiness to inspect the projection separately.
+6. Search for `probability distribution` or `file paths` in Semantic search. Export the analysis to inspect individual assignments.
+
+The cluster keywords are mean TF-IDF terms computed after clustering, not supervised class names or learned topic labels. The interpretation panel reports descriptive results from the current run.
 
 ### Experimental design
 
@@ -61,6 +100,8 @@ python -m pytest -q
 The second command requires the full optional dependencies and network access for initial downloads. On Windows, use the virtual environment Python path shown above if the environment is not activated.
 
 ### Included baseline results
+
+![Recorded baseline comparison](assets/baseline_comparison.png)
 
 These are actual results from an offline run on Python 3.13.5 and scikit-learn 1.8.0, using 72 public standard-library docstrings, TF-IDF (3,794 features), five K-Means clusters and seed 42. Module membership is a weak reference label, not a human-annotated semantic ground truth. The corpus may vary with the Python version.
 
@@ -81,13 +122,15 @@ embedscope/           # modular representation, clustering, metrics and retrieva
   data/demo.csv       # clearly labeled synthetic example corpus
 experiments/          # reproducible benchmark CLI
 results/              # measured baseline results and interactive HTML plot
+assets/               # visualization of recorded benchmark results
+.streamlit/           # interface theme
 tests/                # core algorithm and data tests
 .github/workflows/    # GitHub Actions configuration
 app.py                # Streamlit application
 pyproject.toml        # package metadata and dependency extras
 ```
 
-## Data and model provenance
+## Data and model notes
 
 - Offline real corpus: Python standard library (`statistics`, `pathlib`, `datetime`, `itertools`, `re`, `json`) public docstrings, loaded locally from the installed interpreter; corpus varies by Python version. Python is separately licensed under the PSF license.
 - Synthetic demo: generated topic-specific sentence templates; not a real-world benchmark.
@@ -95,9 +138,24 @@ pyproject.toml        # package metadata and dependency extras
 - [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2): pretrained model; weights are downloaded separately and retain their original license. EmbedScope does not train this model from scratch.
 - CSV upload: choose a text column and optional label column. Empty texts and exact duplicate texts are removed; long documents may be truncated by the Transformer tokenizer. Avoid uploading confidential data to a publicly hosted instance.
 
-## Validation status
+## Testing and deployment
 
-The core test suite was run successfully (10 tests) in the generation environment, and the included TF-IDF benchmark was executed. Streamlit, Sentence Transformers and UMAP were unavailable in that environment, so browser rendering, optional neural embeddings and UMAP were not executed there. The 20 Newsgroups download and GitHub Actions workflow were also not verified remotely. Install and run locally before publishing; the full comparison results should be generated from actual experiments rather than inferred from the baseline.
+```bash
+python -m pytest -v
+python -m pip check
+python -m streamlit run app.py
+```
+
+The included baseline is a recorded offline TF-IDF experiment. Optional Transformer and UMAP results are not included in the baseline. To deploy the lightweight application on Streamlit Community Cloud, select the repository's `main` branch and `app.py` as the entry point. The default `requirements.txt` installs the offline functionality. For optional methods, install `requirements-full.txt` in an environment with sufficient memory and network access. Run the desired experiment to obtain its actual measurements.
+
+## Version 1.1.0
+
+- Redesigned landing page with live corpus statistics and an accessible experiment launcher.
+- Added descriptive cluster profiles, reference-category heatmaps and numerical interpretation.
+- Added benchmark comparison charts and a standalone benchmark workflow.
+- Added experiment metadata, cluster profile and interactive HTML exports.
+- Added a mathematical method guide and tests for cluster profiling.
+- Optional neural and nonlinear methods are shown only when their packages are available.
 
 ## License
 

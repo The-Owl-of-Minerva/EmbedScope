@@ -55,3 +55,26 @@ def test_benchmark_and_plot(fitted):
     assert len(results)==1 and 0<=results.trustworthiness.iloc[0]<=1
     coords=project(matrix,'SVD',3); fig=scatter(frame,coords,cluster(matrix))
     assert len(fig.data)>0
+
+
+def test_cluster_profiles_and_insights(fitted):
+    from embedscope.insights import cluster_profiles, interpret
+    frame, _, matrix = fitted
+    groups = cluster(matrix, k=5)
+    summary = cluster_profiles(frame, groups)
+    assert summary.documents.sum() == len(frame)
+    assert np.isclose(summary.share.sum(), 1)
+    assert summary.keywords.str.len().min() > 0
+    assert 'most_common_reference' in summary
+    unlabeled = cluster_profiles(frame[['text']], np.full(len(frame), -1))
+    assert unlabeled.cluster.tolist() == ['Noise']
+    assert 'most_common_reference' not in unlabeled
+    assert any('No reference labels' in line for line in interpret(evaluate(matrix, np.full(len(frame), -1)), None))
+
+
+def test_cluster_profiles_empty_vocabulary():
+    from embedscope.insights import cluster_profiles
+    frame = pd.DataFrame({'text': ['a', 'the', 'and']})
+    summary = cluster_profiles(frame, [0, 0, -1])
+    assert summary.documents.sum() == 3
+    assert (summary.keywords == '—').all()
