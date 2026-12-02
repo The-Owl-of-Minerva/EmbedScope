@@ -1,10 +1,25 @@
 # EmbedScope
 
-![Version](https://img.shields.io/badge/version-1.2.0-187d87) ![Python](https://img.shields.io/badge/python-3.10–3.13-306998) ![License](https://img.shields.io/badge/license-MIT-187d87)
-
 **Interactive Representation Learning and Semantic Data Analysis Workbench**
 
+![Version](https://img.shields.io/badge/version-1.2.0-187d87)
+![Python](https://img.shields.io/badge/python-3.10–3.13-306998)
+![License](https://img.shields.io/badge/license-MIT-187d87)
+[![Streamlit App](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?logo=streamlit&logoColor=white)](https://embedscope-frankli.streamlit.app/)
+
+---
+
+## Live Demo
+
+**[Launch EmbedScope on Streamlit Cloud](https://embedscope-frankli.streamlit.app/)**
+
+Explore high-dimensional text representations, compare dimensionality reduction and clustering algorithms, perform semantic searches, and visualize experimental results directly in your browser. No local installation is required.
+
+## Overview
+
 EmbedScope is a Python workbench for exploring the geometry of text representations, comparing dimensionality reduction methods, evaluating unsupervised clustering, and retrieving semantically related documents. Its goal is to make representation-learning experiments accessible, reproducible, and inspectable rather than treating a visually appealing two-dimensional projection as evidence of meaningful clusters.
+
+---
 
 ## What you can explore
 
