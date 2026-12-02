@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "embedscope"
+version = "1.0.0"
+description = "An interactive workbench for text representation and semantic data analysis"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.24,<3", "pandas>=2,<3", "scipy>=1.10,<2", "scikit-learn>=1.4,<2", "plotly>=5.18,<7"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.35,<2"]
+transformer = ["sentence-transformers>=3,<6"]
+umap = ["umap-learn>=0.5.6,<1"]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+include = ["embedscope*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+embedscope = ["data/*.csv"]
