@@ -1,0 +1,20 @@
+{
+  "dataset": "python-docs",
+  "documents": 72,
+  "python": "3.13.5",
+  "scikit_learn": "1.8.0",
+  "seed": 42,
+  "clusters": 5,
+  "algorithm": "Agglomerative (average)",
+  "embeddings": [
+    "TF-IDF",
+    "Character TF-IDF",
+    "LSA"
+  ],
+  "projections": [
+    "SVD",
+    "Random projection",
+    "ICA",
+    "Isomap"
+  ]
+}
